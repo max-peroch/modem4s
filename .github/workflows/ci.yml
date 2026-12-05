@@ -1,0 +1,79 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches: ['**']
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # modem4s talks to the modem through serial4s, which calls the C library
+    # through FFM (Java 22 and later). serial4s's Linux backend needs glibc 2.42,
+    # newer than ubuntu-latest has, so the build runs on macOS.
+    name: Build and Test (macOS, Java 25)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout current branch (full)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '25'
+          cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Check formatting
+        run: sbt "scalafmtSbtCheck;scalafmtCheckAll"
+
+      - name: Test
+        run: sbt testFull
+
+      - name: Generate documentation
+        run: sbt doc
+
+      # Before 1.0 a release may break compatibility, so this reports and does
+      # not fail the build.
+      - name: Report binary compatibility with the last release
+        continue-on-error: true
+        run: sbt mimaReportBinaryIssues
+
+  publish:
+    name: Publish Artifacts
+    needs: [build]
+    if: github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current branch (full)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '25'
+          cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Publish
+        run: sbt ci-release
+        env:
+          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
+          PGP_SECRET: ${{ secrets.PGP_SECRET }}
+          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
