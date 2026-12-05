@@ -22,8 +22,8 @@ serial port through serial4s on each of them, and what each needs is serial4s's:
 ```scala
 // %%% in a cross project (Scala.js, Scala Native)
 libraryDependencies ++= Seq(
-  "io.github.max-peroch" %% "modem4s"        % "<version>",
-  "io.github.max-peroch" %% "modem4s-otel4s" % "<version>" // optional: traces and metrics
+  "io.github.max-peroch" %% "modem4s"        % "0.1.0",
+  "io.github.max-peroch" %% "modem4s-otel4s" % "0.1.0" // optional: traces and metrics
 )
 ```
 

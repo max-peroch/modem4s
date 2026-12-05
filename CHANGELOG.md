@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
 ### Added
 
 - First version, moved out of the Buzzer project: `modem4s` (a V.253 voice modem over serial4s,
@@ -15,3 +17,6 @@
   prefix several ports start with.
 - `config.FlowControl` takes `FlowControl.Mode` (`Off`, `Software`, `Hardware`) each way, not
   `+IFC`'s numbers.
+
+[Unreleased]: https://github.com/max-peroch/modem4s/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/max-peroch/modem4s/releases/tag/v0.1.0
