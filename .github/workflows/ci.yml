@@ -16,7 +16,7 @@ jobs:
     # modem4s talks to the modem through serial4s, which calls the C library
     # through FFM (Java 22 and later). serial4s's Linux backend needs glibc 2.42,
     # newer than ubuntu-latest has, so the build runs on macOS.
-    name: Build and Test (macOS, Java 25)
+    name: Build and Test
     runs-on: macos-latest
     steps:
       - name: Checkout current branch (full)
