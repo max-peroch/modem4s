@@ -14,6 +14,14 @@ enum SerialPortError(msg: String)
   case PortNotFound(portName: String)
       extends SerialPortError(s"Serial port not found: $portName")
 
+  /** Several ports contain `portName` and none is named exactly so: name the
+    * one to use.
+    */
+  case AmbiguousPort(portName: String, candidates: List[String])
+      extends SerialPortError(
+        s"Serial port name $portName matches ${candidates.mkString(", ")}"
+      )
+
   /** serial4s cannot work on this machine (a platform it does not support). */
   case Unsupported(reason: String)
       extends SerialPortError(s"Serial ports are not supported here: $reason")

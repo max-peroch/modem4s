@@ -6,7 +6,7 @@ import fs2.{Pipe, Stream}
 import modem4s.ModemTransport
 import org.typelevel.log4cats.LoggerFactory
 import serial4s.Serial
-import serial4s.errors.SerialException
+import serial4s.errors.{PlatformError, SerialException}
 
 /** A serial4s port as the modem's byte link.
   *
@@ -39,8 +39,14 @@ private[modem4s] object SerialPort {
   private def binding[F[_]: Async]: F[Serial[F]] =
     Serial.make[F].flatMap {
       case Right(serial) => serial.pure[F]
-      case Left(error)   =>
-        Async[F].raiseError(SerialPortError.Unsupported(error.toString))
+      case Left(error)   => Async[F].raiseError(unsupported(error))
+    }
+
+  /** The platform's reason, as text. */
+  private[serial] def unsupported(error: PlatformError): SerialPortError =
+    error match {
+      case PlatformError.Unsupported(reason) =>
+        SerialPortError.Unsupported(reason)
     }
 
   private def find[F[_]: Async](
@@ -52,9 +58,6 @@ private[modem4s] object SerialPort {
         Async[F].raiseError(
           SerialException.Listing(error)
         )
-      case Right(paths) =>
-        name
-          .find(paths)
-          .liftTo[F](SerialPortError.PortNotFound(name.value))
+      case Right(ports) => name.find(ports).liftTo[F]
     }
 }

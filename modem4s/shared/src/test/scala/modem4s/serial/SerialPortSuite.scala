@@ -16,26 +16,74 @@ class SerialPortSuite extends CatsEffectSuite {
     "/dev/tty.usbmodem00000021"
   )
 
-  test("a port name matches the first port that contains it") {
-    assertEquals(name("tty.usbmodem").find(ports), Some(ports(2)))
-    assertEquals(name("cu.usbmodem").find(ports), Some(ports(1)))
-    assertEquals(name("Bluetooth").find(ports), Some(ports(0)))
+  test("a prefix ending in * matches the one port whose name starts with it") {
+    assertEquals(name("tty.usbmodem*").find(ports), Right(ports(2)))
+    assertEquals(name("cu.usbmodem*").find(ports), Right(ports(1)))
+    assertEquals(name("cu.Bluetooth*").find(ports), Right(ports(0)))
   }
 
-  test("a name that matches nothing finds no port") {
-    assertEquals(name("ttyUSB").find(ports), None)
-    assertEquals(name("tty.usbmodem").find(Nil), None)
-  }
-
-  test("a name starting with / is a path and is used as it is") {
+  test("a prefix two ports start with is ambiguous, not the first of them") {
+    val two = List("/dev/tty.usbmodem1", "/dev/tty.usbmodem2")
     assertEquals(
-      name("/dev/ttyACM0").find(ports),
-      Some("/dev/ttyACM0")
+      name("tty.usbmodem*").find(two),
+      Left(SerialPortError.AmbiguousPort("tty.usbmodem*", two))
     )
   }
 
-  test("the line settings are the modem's: 9600 8N1 unless told otherwise") {
+  test("a name matches a port named exactly so, or a path ending with it") {
+    assertEquals(
+      name("tty.usbmodem00000021").find(ports),
+      Right(ports(2))
+    )
+    assertEquals(name("COM3").find(List("COM1", "COM3")), Right("COM3"))
+  }
+
+  test("a name that matches nothing finds no port") {
+    assertEquals(
+      name("ttyUSB*").find(ports),
+      Left(SerialPortError.PortNotFound("ttyUSB*"))
+    )
+    assertEquals(
+      name("tty.usbmodem").find(ports),
+      Left(SerialPortError.PortNotFound("tty.usbmodem"))
+    )
+  }
+
+  test("a name starting with / is a path and is used as it is") {
+    assertEquals(name("/dev/ttyACM0").find(ports), Right("/dev/ttyACM0"))
+  }
+
+  test("COM1 opens COM1, and never COM10 when COM1 is not there") {
+    assertEquals(name("COM1").find(List("COM1", "COM10")), Right("COM1"))
+    assertEquals(
+      name("COM1").find(List("COM10", "COM3")),
+      Left(SerialPortError.PortNotFound("COM1"))
+    )
+  }
+
+  test("a Web Serial name never opens the second adapter of the same kind") {
+    assertEquals(
+      name("usb:2341:0043").find(List("usb:2341:0043", "usb:2341:0043#2")),
+      Right("usb:2341:0043")
+    )
+    assertEquals(
+      name("usb:2341:0043").find(List("usb:2341:0043#2", "usb:0403:6001")),
+      Left(SerialPortError.PortNotFound("usb:2341:0043"))
+    )
+  }
+
+  test("an unsupported platform's reason is kept as text") {
+    assertEquals(
+      SerialPort
+        .unsupported(serial4s.errors.PlatformError.Unsupported("no backend"))
+        .getMessage,
+      "Serial ports are not supported here: no backend"
+    )
+  }
+
+  test("the line settings are passed to serial4s as they are") {
     val line = SerialSettings(
+      portName = name("ttyACM0"),
       baudRate = BaudRate.B230400,
       dataBits = CharSize.Seven,
       parity = Parity.Even,

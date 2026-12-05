@@ -13,7 +13,7 @@ serial port through serial4s on each of them, and what each needs is serial4s's:
 - **Scala.js on Node.js:** the program depends on `serialport` (node-serialport 13 or newer).
 - **Scala.js in a browser:** Web Serial. The port is named after its USB ids (`usb:2341:0043`);
   the user grants it first through serial4s's `Serial.requestWebSerialPort`, and `PortName`
-  matches the name as it matches a path.
+  matches that name exactly.
 
 `VoiceModem.fromTransport` runs the modem over any other link (see "Other links").
 
@@ -54,7 +54,7 @@ import cats.effect.{IO, IOApp}
 import modem4s.{ModemEvent, VoiceModem}
 import modem4s.config.ModemConfig
 import modem4s.model.DtmfDigit
-import modem4s.serial.SerialSettings
+import modem4s.serial.{PortName, SerialSettings}
 import org.typelevel.log4cats.LoggerFactory
 import org.typelevel.log4cats.noop.NoOpFactory
 import serial4s.settings.BaudRate
@@ -62,8 +62,9 @@ import serial4s.settings.BaudRate
 object Answer extends IOApp.Simple {
   given LoggerFactory[IO] = NoOpFactory[IO]
 
-  // The first port whose path contains "tty.usbmodem"
-  val serial = SerialSettings(baudRate = BaudRate.B230400)
+  // The one port named tty.usbmodem… (macOS); "ttyACM0" on Linux, "COM3" on Windows
+  val serial =
+    SerialSettings(portName = PortName.usbModem, baudRate = BaudRate.B230400)
 
   def run: IO[Unit] =
     VoiceModem[IO](serial, ModemConfig.default).use { modem =>
@@ -177,7 +178,7 @@ An operation from the wrong state fails with `ModemError.IllegalTransition`.
 
 | Field | Default | |
 |-------|---------|--|
-| `portName` | `tty.usbmodem` | `PortName`: the first port whose path contains it, or a path if it starts with `/` |
+| `portName` | required | `PortName`: a path (`/dev/ttyACM0`), a port's exact name (`COM3`, `ttyACM0`, `usb:2341:0043`), or a prefix ending in `*` that one port starts with (`tty.usbmodem*`) |
 | `baudRate` | 9600 | serial4s's `BaudRate`; the USR 5637 is used at 230400 |
 | `dataBits`, `stopBits`, `parity` | 8N1 | |
 | `flowControl` | off | the serial line's own (RTS/CTS, XON/XOFF), not the modem's `+IFC` |
@@ -191,7 +192,7 @@ with the `withX` methods:
 | `sampling` | `Linear16Bit8kHz` | `+VSM` | also 8-bit linear, A-law, μ-law, IMA ADPCM |
 | `answerLine` | `TelephoneLine` | `+VLS` | sent on answer, never at init: it takes the line off-hook |
 | `silenceDetect` | not sent | `+VSD` | sensitivity and interval |
-| `flowControl` | not sent | `+IFC` | the modem's flow control |
+| `flowControl` | not sent | `+IFC` | the modem's flow control, `FlowControl(local, remote)` with `Off`, `Software` (XON/XOFF) or `Hardware` (RTS/CTS) each way |
 | `callerIdMode` | `Formatted` | `+VCID` | `Off`, `Formatted`, `Raw` |
 | `eventMask` | not sent | `+VEM` | not sent keeps every event |
 | `inactivityTime` | 10 s | `+VIT` | in tenths of a second |

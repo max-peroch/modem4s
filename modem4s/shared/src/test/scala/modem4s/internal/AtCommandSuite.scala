@@ -43,6 +43,20 @@ class AtCommandSuite extends FunSuite {
     assertEquals(AtCommand.Dial(num).render, "ATD+15551234567;")
   }
 
+  test("SetFlowControl renders each direction's +IFC number") {
+    import modem4s.config.FlowControl
+    import FlowControl.Mode.*
+    assertEquals(AtCommand.SetFlowControl(FlowControl()).render, "AT+IFC=0,0")
+    assertEquals(
+      AtCommand.SetFlowControl(FlowControl(Software, Hardware)).render,
+      "AT+IFC=1,2"
+    )
+    assertEquals(
+      AtCommand.SetFlowControl(FlowControl(Hardware, Software)).render,
+      "AT+IFC=2,1"
+    )
+  }
+
   test("SetEventMask renders AT+VEM=<hex>") {
     assertEquals(AtCommand.SetEventMask(EventMask.dtmf).render, "AT+VEM=1")
     assertEquals(AtCommand.SetEventMask(EventMask.all).render, "AT+VEM=1F")

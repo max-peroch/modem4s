@@ -1,6 +1,6 @@
 package modem4s.internal
 
-import cats.data.{Chain, ReaderWriterState}
+import cats.data.{Chain, NonEmptyList, ReaderWriterState}
 import cats.syntax.all.*
 import modem4s.{FailureCode, ModemError, ModemEvent, ModemState, Operation}
 import modem4s.config.{ModemConfig, VoiceSamplingMethod}
@@ -278,7 +278,7 @@ private[modem4s] object ModemCore {
                   issue(
                     leaving(m.state),
                     r,
-                    andThen = tone :+ session.command
+                    andThen = tone.append(session.command).toList
                   )
               case None => issue(tone.head, r, tone.tail)
             }
@@ -311,15 +311,18 @@ private[modem4s] object ModemCore {
   /** The commands that send `digit` as audio and restore the sampling method:
     * 8-bit linear is the format a door intercom recognised on the USR5637.
     */
-  private def toneSteps(digit: DtmfDigit, cfg: ModemConfig): List[AtCommand] = {
+  private def toneSteps(
+      digit: DtmfDigit,
+      cfg: ModemConfig
+  ): NonEmptyList[AtCommand] = {
     val tone     = VoiceSamplingMethod.Linear8Bit8kHz
     val reformat = cfg.sampling != tone
     def sampling(vsm: VoiceSamplingMethod): List[AtCommand] =
       if reformat then List(AtCommand.SetSamplingMethod(vsm)) else Nil
-    sampling(tone) ++ List(
+    NonEmptyList(
       AtCommand.TransmitTurn,
-      AtCommand.PlayDigit(digit, cfg.dtmfDuration)
-    ) ++ sampling(cfg.sampling)
+      List(AtCommand.PlayDigit(digit, cfg.dtmfDuration))
+    ).prependList(sampling(tone)) ++ sampling(cfg.sampling)
   }
 
   /** A tone is written as it plays, so its command is not answered before then.

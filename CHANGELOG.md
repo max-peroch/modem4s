@@ -9,3 +9,9 @@
   (traces and metrics through otel4s).
 - Built for the JVM, Scala Native and Scala.js, on serial4s 0.3.0: `VoiceModem(serial, config)`
   opens the serial port on each (Node.js through node-serialport, a browser through Web Serial).
+- `PortName` matches a port's exact name, or a prefix written with a trailing `*` that exactly one
+  port starts with (`tty.usbmodem*`): `COM1` never opens `COM10`. `SerialSettings.portName` has no
+  default (each system names its ports differently); `SerialPortError.AmbiguousPort` reports a
+  prefix several ports start with.
+- `config.FlowControl` takes `FlowControl.Mode` (`Off`, `Software`, `Hardware`) each way, not
+  `+IFC`'s numbers.

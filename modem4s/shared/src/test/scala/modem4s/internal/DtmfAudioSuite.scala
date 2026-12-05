@@ -72,8 +72,8 @@ class DtmfAudioSuite extends FunSuite {
   }
 
   test("a 0x10 sample would be escaped for the voice stream") {
-    val play = AtCommand.PlayDigit(DtmfDigit.D6, tone)
-    val raw  = samples(DtmfDigit.D6)
+    val play: AtCommand.PlayDigit = AtCommand.PlayDigit(DtmfDigit.D6, tone)
+    val raw                       = samples(DtmfDigit.D6)
     assertEquals(
       play.audio.length,
       raw.length + raw.count(_ == 0x10.toByte)

@@ -8,15 +8,18 @@ class SerialSettingsSuite extends FunSuite {
   test("PortName rejects blank names, which would match any port") {
     assert(PortName.from("").isLeft)
     assert(PortName.from("   ").isLeft)
+    assert(PortName.from(" * ").isLeft)
     assertEquals(
-      PortName.from(" tty.usbmodem ").map(_.value),
-      Right("tty.usbmodem")
+      PortName.from(" tty.usbmodem* ").map(_.value),
+      Right("tty.usbmodem*")
     )
   }
 
-  test("the default port is the USB modem, at 9600 8N1 without flow control") {
-    val serial = SerialSettings()
-    assertEquals(serial.portName.value, "tty.usbmodem")
+  test(
+    "the line defaults to 9600 8N1 without flow control; the port is named"
+  ) {
+    val serial = SerialSettings(portName = PortName.usbModem)
+    assertEquals(serial.portName.value, "tty.usbmodem*")
     assertEquals(serial.baudRate, BaudRate.B9600)
     assertEquals(serial.dataBits, CharSize.Eight)
     assertEquals(serial.stopBits, StopBits.One)

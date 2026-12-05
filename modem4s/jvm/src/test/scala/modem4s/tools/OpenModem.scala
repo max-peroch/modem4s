@@ -3,7 +3,7 @@ package modem4s.tools
 import cats.effect.{IO, IOApp}
 import modem4s.{ModemInstrumentation, VoiceModem}
 import modem4s.config.ModemConfig
-import modem4s.serial.SerialSettings
+import modem4s.serial.{PortName, SerialSettings}
 import org.typelevel.log4cats.LoggerFactory
 import org.typelevel.log4cats.noop.NoOpFactory
 import serial4s.settings.BaudRate
@@ -22,7 +22,7 @@ object OpenModem extends IOApp.Simple {
 
   def run: IO[Unit] =
     VoiceModem[IO](
-      SerialSettings(baudRate = BaudRate.B230400),
+      SerialSettings(portName = PortName.usbModem, baudRate = BaudRate.B230400),
       ModemConfig.default,
       ModemInstrumentation.noop[IO]
     ).use(m =>

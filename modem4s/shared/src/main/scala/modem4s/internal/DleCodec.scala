@@ -14,12 +14,10 @@ private[modem4s] object DleCodec {
     * primitive array, so bytes are never boxed.
     */
   def encodeAudio[F[_]]: Pipe[F, Byte, Byte] =
-    _.chunks.map(escapeChunk).unchunks
+    _.chunks.map(escape).unchunks
 
   /** The same escaping for a whole chunk at once. */
-  def escape(chunk: Chunk[Byte]): Chunk[Byte] = escapeChunk(chunk)
-
-  private def escapeChunk(chunk: Chunk[Byte]): Chunk[Byte] = {
+  def escape(chunk: Chunk[Byte]): Chunk[Byte] = {
     val slice = chunk.toArraySlice
     val src   = slice.values
     val from  = slice.offset

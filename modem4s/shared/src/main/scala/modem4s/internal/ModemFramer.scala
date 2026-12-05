@@ -70,8 +70,9 @@ private[modem4s] object ModemFramer {
   def step(state: State, chunk: Chunk[Byte]): (State, List[Frame]) =
     if state.mode == Mode.Leaving then stepLeaving(state, chunk)
     else {
-      // Read the chunk's backing array in place: jSerialComm hands over a
-      // fresh array per read, so audio frames can share it without copying.
+      // Read the chunk's backing array in place: a Chunk is immutable (fs2's
+      // contract, whatever the transport), so audio frames can share it
+      // without copying.
       val slice = chunk.toArraySlice
       run(state, slice.values, slice.offset, slice.offset + slice.length)
     }

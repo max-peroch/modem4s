@@ -3,14 +3,15 @@ package modem4s.serial
 import serial4s.settings.{BaudRate, CharSize, FlowControl, Parity, StopBits}
 
 /** Which serial port the modem is on, and how to talk to it. The line settings
-  * are serial4s's; the port is found by name (see [[PortName]]).
+  * are serial4s's; the port is found by name (see [[PortName]]), and has no
+  * default: each system names its ports its own way.
   *
   * `flowControl` is the serial line's own (RTS/CTS or XON/XOFF), not the
   * modem's `+IFC` ([[modem4s.config.FlowControl]]): the USB serial port of the
   * USR5637 has no real RTS/CTS lines.
   */
 final case class SerialSettings(
-    portName: PortName = PortName.usbModem,
+    portName: PortName,
     baudRate: BaudRate = BaudRate.B9600,
     dataBits: CharSize = CharSize.Eight,
     stopBits: StopBits = StopBits.One,

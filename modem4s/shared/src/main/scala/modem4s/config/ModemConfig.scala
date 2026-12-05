@@ -5,7 +5,7 @@ import modem4s.model.ToneDuration
 import scala.concurrent.duration.*
 
 /** How to set up the modem and run calls; which port it is on is
-  * `modem4s.serial.SerialSettings`'s concern (JVM). Start from
+  * `modem4s.serial.SerialSettings`'s concern. Start from
   * [[ModemConfig.default]] and change fields with the `withX` methods; there is
   * no public constructor or `copy`, so fields can be added without breaking
   * callers.
