@@ -98,7 +98,8 @@ the real modem; `PtySmoke` runs the real serial path against `scripts/fake-pty-m
 8. **Build.** Run `sbt` from the repository root only, and put settings in `build.sbt` (versions in
    `project/Dependencies.scala`). The JDK is 22 or newer: serial4s uses FFM, and forked tests set
    `--enable-native-access=ALL-UNNAMED`. `sbt testFull` runs the three platforms: Scala Native
-   needs clang, Scala.js needs Node.js. `-Wunused:all -Werror` makes an unused import a build
+   needs clang, Scala.js needs Node.js. On Linux, `docker/test-linux.sh` runs the whole check in Docker on
+   Ubuntu 25.10, as CI does: serial4s's Linux backend needs glibc 2.42, newer than most hosts have. `-Wunused:all -Werror` makes an unused import a build
    error. scalafmt runs on compile and re-wraps lines: read a file again before you edit it twice.
    The full check:
 

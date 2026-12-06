@@ -12,11 +12,24 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  linux:
+    # serial4s's Linux backend needs glibc 2.42 or newer, and ubuntu-latest has
+    # an older one. So the tests run in Docker on Ubuntu 25.10, as they do on a
+    # developer machine: format checks, then every test on the JVM, Scala Native
+    # and Scala.js.
+    name: Linux (Docker)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Test
+        run: ./docker/test-linux.sh
+
+  macos:
     # modem4s talks to the modem through serial4s, which calls the C library
-    # through FFM (Java 22 and later). serial4s's Linux backend needs glibc 2.42,
-    # newer than ubuntu-latest has, so the build runs on macOS.
-    name: Build and Test
+    # through FFM (Java 22 and later).
+    name: macOS
     runs-on: macos-latest
     steps:
       - name: Checkout current branch (full)
@@ -51,7 +64,7 @@ jobs:
 
   publish:
     name: Publish Artifacts
-    needs: [build]
+    needs: [linux, macos]
     if: github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
