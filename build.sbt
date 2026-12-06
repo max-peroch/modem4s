@@ -42,7 +42,7 @@ lazy val jvmSerial = Seq(
 // modem4s/shared, the serial port too (serial4s is cross-built). modem4s/jvm
 // holds only the tools run from Test (OpenModem, PtySmoke).
 // cats-effect-testkit's scalacheck is built against Scala Native's
-// test-interface 0.5.8; the plugin's 0.5.12 replaces it (same 0.5 line). The
+// test-interface 0.5.8; the plugin's newer one replaces it (same 0.5 line). The
 // Windows CI runner's Visual Studio headers refuse a clang older than their
 // own release, and Microsoft's documented switch lets it compile.
 lazy val nativeTests = Seq(
