@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Changed
 
 - `SerialSettings.baudRate` defaults to 230400 (the highest standard rate), not 9600. On a USB
@@ -23,5 +25,6 @@
 - `config.FlowControl` takes `FlowControl.Mode` (`Off`, `Software`, `Hardware`) each way, not
   `+IFC`'s numbers.
 
-[Unreleased]: https://github.com/max-peroch/modem4s/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/max-peroch/modem4s/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/max-peroch/modem4s/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/max-peroch/modem4s/releases/tag/v0.1.0
