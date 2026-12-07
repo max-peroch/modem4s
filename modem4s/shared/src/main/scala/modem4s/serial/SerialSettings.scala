@@ -9,10 +9,12 @@ import serial4s.settings.{BaudRate, CharSize, FlowControl, Parity, StopBits}
   * `flowControl` is the serial line's own (RTS/CTS or XON/XOFF), not the
   * modem's `+IFC` ([[modem4s.config.FlowControl]]): the USB serial port of the
   * USR5637 has no real RTS/CTS lines.
+  *
+  * `baudRate` is only nominal on a USB modem.
   */
 final case class SerialSettings(
     portName: PortName,
-    baudRate: BaudRate = BaudRate.B9600,
+    baudRate: BaudRate = BaudRate.B230400,
     dataBits: CharSize = CharSize.Eight,
     stopBits: StopBits = StopBits.One,
     parity: Parity = Parity.NoParity,

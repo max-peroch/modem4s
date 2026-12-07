@@ -16,11 +16,11 @@ class SerialSettingsSuite extends FunSuite {
   }
 
   test(
-    "the line defaults to 9600 8N1 without flow control; the port is named"
+    "the line defaults to 230400 8N1 without flow control; the port is named"
   ) {
     val serial = SerialSettings(portName = PortName.usbModem)
     assertEquals(serial.portName.value, "tty.usbmodem*")
-    assertEquals(serial.baudRate, BaudRate.B9600)
+    assertEquals(serial.baudRate, BaudRate.B230400)
     assertEquals(serial.dataBits, CharSize.Eight)
     assertEquals(serial.stopBits, StopBits.One)
     assertEquals(serial.parity, Parity.NoParity)

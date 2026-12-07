@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `SerialSettings.baudRate` defaults to 230400 (the highest standard rate), not 9600. On a USB
+  modem the rate is only nominal; on a real serial line, set the rate the modem expects.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added

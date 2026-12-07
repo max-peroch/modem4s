@@ -179,7 +179,7 @@ An operation from the wrong state fails with `ModemError.IllegalTransition`.
 | Field | Default | |
 |-------|---------|--|
 | `portName` | required | `PortName`: a path (`/dev/ttyACM0`), a port's exact name (`COM3`, `ttyACM0`, `usb:2341:0043`), or a prefix ending in `*` that one port starts with (`tty.usbmodem*`) |
-| `baudRate` | 9600 | serial4s's `BaudRate`; the USR 5637 is used at 230400 |
+| `baudRate` | 230400 | serial4s's `BaudRate`; the highest standard rate. Only nominal on a USB modem such as the USR 5637 |
 | `dataBits`, `stopBits`, `parity` | 8N1 | |
 | `flowControl` | off | the serial line's own (RTS/CTS, XON/XOFF), not the modem's `+IFC` |
 
